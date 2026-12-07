@@ -9,7 +9,10 @@
  */
 
 use App\Controller\DashboardController;
+use App\Controller\AdminController;
 use App\Controller\InscriptionController;
+use App\Controller\LoginController;
+use App\Controller\LogoutController;
 use App\Controller\PostController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
@@ -20,6 +23,9 @@ $router->group('', function (Router $router) use ($config) {
     // Member dashboard and database-backed routes require SimplePdo.
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/', [DashboardController::class, 'index']);
+        $router->post('/', [LoginController::class, 'login']);
+        $router->post('/deconnexion', [LogoutController::class, 'logout']);
+        $router->get('/admin.php', [AdminController::class, 'index']);
         $router->get('/inscription', [InscriptionController::class, 'inscription']);
         $router->post('/inscription', [InscriptionController::class, 'inscription']);
         $router->get('/posts', [PostController::class, 'index']);

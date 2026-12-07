@@ -6,6 +6,9 @@ $baseUrl = $baseUrl ?? '/';
 $user = $user ?? null;
 $objects = $objects ?? [];
 $loanCount = $loanCount ?? 0;
+$loginCsrfToken = $loginCsrfToken ?? '';
+$loginError = $loginError ?? '';
+$loginEmail = $loginEmail ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -14,6 +17,7 @@ $loanCount = $loanCount ?? 0;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accueil — GestionEmprunt</title>
     <link rel="stylesheet" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>assets/css/dashboard.css">
+    <script src="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>assets/js/password-visibility.js" defer></script>
 </head>
 <body>
 <?php require __DIR__ . '/navbar.php'; ?>
@@ -23,7 +27,26 @@ $loanCount = $loanCount ?? 0;
             <p class="eyebrow">GESTIONEMPRUNT</p>
             <h1>Bienvenue sur votre espace de partage</h1>
             <p>Connectez-vous pour consulter vos emprunts et les objets que vous partagez.</p>
-            <a class="primary-link" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>inscription">Créer un compte</a>
+            <?php if ($loginError !== ''): ?>
+                <div class="login-feedback" role="alert" aria-live="assertive">
+                    <?= htmlspecialchars($loginError, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
+            <form class="login-form" method="post" action="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($loginCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
+
+                <label for="login_email">Adresse e-mail</label>
+                <input id="login_email" name="email" type="email" value="<?= htmlspecialchars($loginEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" autocomplete="email" maxlength="180" required>
+
+                <label for="login_password">Mot de passe</label>
+                <div class="password-control">
+                    <input id="login_password" name="mot_de_passe" type="password" autocomplete="current-password" required>
+                    <button class="password-toggle" type="button" aria-controls="login_password" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button>
+                </div>
+
+                <button class="login-submit" type="submit">Se connecter</button>
+            </form>
+            <p class="signup-prompt">Pas encore de compte ? <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>inscription">Créer un compte</a></p>
         </section>
     <?php else: ?>
         <section class="welcome-panel">

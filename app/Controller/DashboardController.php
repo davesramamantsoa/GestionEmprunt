@@ -39,6 +39,23 @@ class DashboardController
 
     public function index(): void
     {
+        $loginCsrfToken = $this->session->get('login_csrf_token');
+        if (!is_string($loginCsrfToken) || strlen($loginCsrfToken) !== 64) {
+            $loginCsrfToken = bin2hex(random_bytes(32));
+            $this->session->set('login_csrf_token', $loginCsrfToken);
+        }
+
+        $loginError = $this->session->get('login_error');
+        $this->session->delete('login_error');
+        $loginEmail = $this->session->get('login_email', '');
+        $this->session->delete('login_email');
+        if (!is_string($loginError)) {
+            $loginError = '';
+        }
+        if (!is_string($loginEmail)) {
+            $loginEmail = '';
+        }
+
         $userId = filter_var($this->session->get('utilisateur_id'), FILTER_VALIDATE_INT);
         $user = null;
         $objects = [];

@@ -114,4 +114,39 @@ class DashboardControllerTest extends TestCase
         self::assertStringNotContainsString('Objet supprimé', $rendered);
         self::assertStringContainsString('<strong class="stat-value">1</strong>', $rendered);
     }
+
+    public function testGuestDashboardShowsLoginFormAndCsrfToken(): void
+    {
+        $db = DatabaseFactory::create(new Config([
+            'database' => [
+                'driver' => 'sqlite',
+                'file_path' => $this->dbPath,
+            ],
+        ]));
+        $response = $this->getMockBuilder(Response::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['write'])
+            ->getMock();
+        $rendered = '';
+        $response->method('write')->willReturnCallback(static function (string $html) use (&$rendered, $response): Response {
+            $rendered = $html;
+            return $response;
+        });
+        $app = $this->getMockBuilder(Engine::class)
+            ->disableOriginalConstructor()
+            ->addMethods(['response'])
+            ->getMock();
+        $app->method('response')->willReturn($response);
+        $session = new Session(['start_session' => false, 'test_mode' => true]);
+
+        (new DashboardController($app, $db, $session, new Config([
+            'app' => ['base_url' => '/'],
+        ])))->index();
+
+        self::assertStringContainsString('action="/"', $rendered);
+        self::assertStringContainsString('name="csrf_token"', $rendered);
+        self::assertStringContainsString('name="email"', $rendered);
+        self::assertStringContainsString('Se connecter', $rendered);
+        self::assertMatchesRegularExpression('/name="csrf_token" value="[a-f0-9]{64}"/', $rendered);
+    }
 }

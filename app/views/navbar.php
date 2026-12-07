@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 $baseUrl = $baseUrl ?? '/';
 $user = $user ?? null;
+$loginCsrfToken = $loginCsrfToken ?? '';
 ?>
 <header class="site-header">
     <a class="brand" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>" aria-label="GestionEmprunt, accueil">
@@ -17,7 +18,10 @@ $user = $user ?? null;
             <span class="nav-placeholder" aria-disabled="true">Ajouter un objet</span>
             <span class="nav-placeholder" aria-disabled="true">Emprunter</span>
             <span class="nav-placeholder" aria-disabled="true">Notifications</span>
-            <span class="nav-placeholder" aria-disabled="true">Déconnexion</span>
+            <form class="logout-form" method="post" action="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>deconnexion">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($loginCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                <button class="logout-button" type="submit">Déconnexion</button>
+            </form>
         </nav>
     <?php else: ?>
         <a class="signup-link" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>inscription">Inscription</a>
