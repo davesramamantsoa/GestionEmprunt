@@ -8,7 +8,7 @@
  * @var \App\Utils\Config $config
  */
 
-use App\Controller\HomeController;
+use App\Controller\DashboardController;
 use App\Controller\InscriptionController;
 use App\Controller\PostController;
 use App\Middleware\SecurityHeadersMiddleware;
@@ -16,10 +16,10 @@ use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
+    // Member dashboard and database-backed routes require SimplePdo.
     if (DatabaseFactory::isEnabled($config)) {
+        $router->get('/', [DashboardController::class, 'index']);
         $router->get('/inscription', [InscriptionController::class, 'inscription']);
         $router->post('/inscription', [InscriptionController::class, 'inscription']);
         $router->get('/posts', [PostController::class, 'index']);
