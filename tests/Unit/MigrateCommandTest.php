@@ -87,7 +87,8 @@ class MigrateCommandTest extends TestCase
 
         $db = DatabaseFactory::create($config);
         $this->assertInstanceOf(SimplePdo::class, $db);
-        $this->assertSame(1, (int) $db->fetchField('PRAGMA foreign_keys'));
+        $foreignKeys = $db->runQuery('PRAGMA foreign_keys')->fetchColumn();
+        $this->assertSame(1, (int) $foreignKeys);
 
         $db->exec(
             'CREATE TABLE IF NOT EXISTS _migrations (
