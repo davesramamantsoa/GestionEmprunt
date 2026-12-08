@@ -1,0 +1,26 @@
+.notification-heading { margin-bottom: 1.4rem; }
+.notification-heading h1 { margin: 0; color: #172033; font-size: clamp(1.8rem, 4vw, 2.35rem); letter-spacing: -.045em; }
+.notification-heading > p:last-child { max-width: 680px; margin: .6rem 0 0; color: #64748b; line-height: 1.6; }
+.notification-message, .notification-empty { padding: 1rem 1.2rem; background: #fff; border: 1px solid #e5eaf2; border-radius: 12px; }
+.notification-message.is-success { color: #17623e; background: #ecfdf3; border-color: #b8e8c9; }
+.notification-message.is-error { color: #a93636; background: #fff1f0; border-color: #f0c9c5; }
+.notification-empty { color: #64748b; text-align: center; }
+.notification-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+.notification-card { padding: 1.25rem; background: #fff; border: 1px solid #e3eaf5; border-radius: 15px; box-shadow: 0 8px 24px rgb(15 23 42 / 5%); }
+.notification-card-top { display: flex; justify-content: space-between; align-items: center; }
+.notification-icon { width: 2.35rem; height: 2.35rem; display: grid; place-items: center; color: #fff; background: #2563eb; border-radius: 10px; font-size: 1.25rem; font-weight: 800; }
+.pending-label { padding: .35rem .65rem; color: #815a08; background: #fff7df; border-radius: 999px; font-size: .75rem; font-weight: 750; }
+.notification-card h2 { margin: 1rem 0 .35rem; color: #172033; font-size: 1.25rem; }
+.requester { margin: 0; color: #64748b; font-size: .9rem; }
+.requester strong { color: #334155; }
+.request-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+.request-details dt { color: #94a3b8; font-size: .72rem; }
+.request-details dd { margin: .2rem 0 0; color: #334155; font-size: .85rem; font-weight: 650; }
+.request-notes { margin: .9rem 0; padding: .75rem; color: #475569; background: #f6f8fc; border-radius: 8px; font-size: .88rem; line-height: 1.5; }
+.notification-actions { display: flex; gap: .65rem; margin-top: 1.2rem; }
+.notification-actions button { min-height: 2.7rem; flex: 1; padding: .6rem .8rem; border: 1px solid transparent; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
+.accept-request { color: #fff; background: #2563eb; }
+.accept-request:hover { background: #1d4ed8; }
+.reject-request { color: #b42318; background: #fff; border-color: #f0c9c5 !important; }
+.reject-request:hover { background: #fff1f0; }
+.notification-actions button:focus-visible { outline: 3px solid rgb(37 99 235 / 28%); outline-offset: 2px; }

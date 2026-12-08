@@ -47,6 +47,8 @@ a { color: inherit; text-decoration: none; }
 .nav-placeholder { cursor: not-allowed; opacity: .64; }
 .nav-link { color: var(--blue); font-weight: 700; }
 .nav-link:hover { color: var(--blue-dark); }
+.nav-link-emprunt { padding: .55rem .9rem; color: #fff; background: var(--blue); border-radius: 8px; box-shadow: 0 5px 14px rgb(37 99 235 / 22%); }
+.nav-link-emprunt:hover { color: #fff; background: var(--blue-dark); text-decoration: none; }
 .signup-link { color: var(--blue); font-weight: 700; }
 .signup-link:hover { color: var(--blue-dark); }
 .logout-form { margin: 0; }

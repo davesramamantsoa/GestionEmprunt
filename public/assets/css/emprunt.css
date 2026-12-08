@@ -1,0 +1,51 @@
+.loan-card {
+    width: min(100%, 700px);
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    background: #ffffff;
+    border: 1px solid #dce7fb;
+    border-radius: 18px;
+    box-shadow: 0 14px 38px rgb(37 99 235 / 9%);
+}
+
+.loan-card h1 { margin: 0; color: #172033; font-size: clamp(1.8rem, 4vw, 2.35rem); letter-spacing: -.045em; }
+.loan-intro { margin: .6rem 0 1.6rem; color: #64748b; line-height: 1.65; }
+.loan-form { display: grid; gap: .65rem; }
+.loan-form label { margin-top: .35rem; color: #334155; font-size: .9rem; font-weight: 700; }
+.loan-form label span { color: #94a3b8; font-weight: 400; }
+.loan-form select, .loan-form input, .loan-form textarea {
+    width: 100%;
+    padding: .8rem .9rem;
+    color: #172033;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font: inherit;
+}
+.loan-form select, .loan-form input { min-height: 3.1rem; }
+.loan-form textarea { min-height: 7rem; resize: vertical; line-height: 1.55; }
+.loan-form select:focus-visible, .loan-form input:focus-visible, .loan-form textarea:focus-visible {
+    outline: 3px solid rgb(37 99 235 / 18%);
+    border-color: #2563eb;
+}
+.loan-submit {
+    min-height: 3.25rem;
+    margin-top: 1rem;
+    padding: .8rem 1rem;
+    color: #fff;
+    background: #2563eb;
+    border: 0;
+    border-radius: 9px;
+    box-shadow: 0 8px 20px rgb(37 99 235 / 24%);
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+.loan-submit:hover { background: #1d4ed8; box-shadow: 0 11px 25px rgb(37 99 235 / 30%); transform: translateY(-1px); }
+.loan-submit:focus-visible { outline: 3px solid rgb(37 99 235 / 35%); outline-offset: 3px; }
+.loan-empty, .loan-success, .loan-errors { margin: 1rem 0; padding: .9rem 1rem; border-radius: 9px; line-height: 1.5; }
+.loan-empty { color: #526078; background: #f5f8ff; border: 1px solid #e0eaff; }
+.loan-success { color: #17623e; background: #ecfdf3; border: 1px solid #b8e8c9; }
+.loan-errors { color: #a93636; background: #fff1f0; border: 1px solid #f0c9c5; }
+.loan-errors ul { margin: 0; padding-left: 1.25rem; }

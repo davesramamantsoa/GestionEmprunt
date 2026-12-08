@@ -9,11 +9,13 @@
  */
 
 use App\Controller\DashboardController;
+use App\Controller\EmpruntController;
 use App\Controller\AdminController;
 use App\Controller\AjouterObjetController;
 use App\Controller\InscriptionController;
 use App\Controller\LoginController;
 use App\Controller\LogoutController;
+use App\Controller\NotificationController;
 use App\Controller\PostController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
@@ -28,6 +30,10 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/deconnexion', [LogoutController::class, 'logout']);
         $router->get('/ajouterobjet', [AjouterObjetController::class, 'form']);
         $router->post('/ajouterobjet', [AjouterObjetController::class, 'form']);
+        $router->get('/emprunt', [EmpruntController::class, 'index']);
+        $router->post('/emprunt', [EmpruntController::class, 'index']);
+        $router->get('/notifications', [NotificationController::class, 'index']);
+        $router->post('/notifications/@id:[0-9]+', [NotificationController::class, 'traiter']);
         $router->get('/admin.php', [AdminController::class, 'index']);
         $router->get('/inscription', [InscriptionController::class, 'inscription']);
         $router->post('/inscription', [InscriptionController::class, 'inscription']);
