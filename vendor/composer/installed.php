@@ -3,7 +3,7 @@
         'name' => 'flightphp/skeleton',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'bc5f239c382863d55c9ea44dc35b5797af860ffe',
+        'reference' => 'a0adb98a6e7676b3b2ff27617b893fb5413e3cc8',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -67,7 +67,7 @@
         'flightphp/skeleton' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'bc5f239c382863d55c9ea44dc35b5797af860ffe',
+            'reference' => 'a0adb98a6e7676b3b2ff27617b893fb5413e3cc8',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Utilisateurs;
+use App\Utils\Config;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -20,14 +21,18 @@ class InscriptionController
     /** @var Session */
     private $session;
 
+    /** @var Config */
+    private $config;
+
     /**
      * @param Engine $app
      */
-    public function __construct(Engine $app, SimplePdo $db, Session $session)
+    public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config)
     {
         $this->app = $app;
         $this->db = $db;
         $this->session = $session;
+        $this->config = $config;
     }
 
     public function inscription(): void
@@ -44,6 +49,7 @@ class InscriptionController
 
         $errors = [];
         $values = ['nom_complet' => '', 'email' => ''];
+        $baseUrl = $this->config->baseUrl();
 
         if (strtoupper((string) $request->method) === 'POST') {
             $data = is_object($request->data ?? null) ? $request->data : new \stdClass();

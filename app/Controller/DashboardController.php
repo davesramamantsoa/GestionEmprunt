@@ -67,6 +67,7 @@ class DashboardController
                 $userData = $userRecord->getData();
                 $user = [
                     'nom_complet' => (string) ($userData['nom_complet'] ?? ''),
+                    'role' => (string) ($userData['role'] ?? 'MEMBRE'),
                 ];
 
                 $objectRecords = (new Objet($this->db))

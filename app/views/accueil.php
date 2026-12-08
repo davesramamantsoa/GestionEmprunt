@@ -27,6 +27,12 @@ $loginEmail = $loginEmail ?? '';
             <p class="eyebrow">GESTIONEMPRUNT</p>
             <h1>Bienvenue sur votre espace de partage</h1>
             <p>Connectez-vous pour consulter vos emprunts et les objets que vous partagez.</p>
+            <aside class="admin-access" aria-label="Informations du compte administrateur">
+                <strong>Accès administrateur</strong>
+                <span>E-mail : admin@gmail.com</span>
+                <span>Mot de passe : admin123456789</span>
+                <small>Identifiants de démonstration à remplacer avant toute mise en ligne.</small>
+            </aside>
             <?php if ($loginError !== ''): ?>
                 <div class="login-feedback" role="alert" aria-live="assertive">
                     <?= htmlspecialchars($loginError, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>

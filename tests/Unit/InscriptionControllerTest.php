@@ -63,6 +63,19 @@ class InscriptionControllerTest extends TestCase
         self::assertNotNull($session->get('inscription_csrf_token'));
     }
 
+    public function testGetUsesConfiguredBaseUrlForPasswordVisibilityScript(): void
+    {
+        $request = (object) ['method' => 'GET', 'data' => new \stdClass()];
+        $session = new Session(['start_session' => false, 'test_mode' => true]);
+        $rendered = '';
+        $controller = $this->createController($request, $session, $rendered, false, '/myapp');
+
+        $controller->inscription();
+
+        self::assertStringContainsString('src="/myapp/assets/js/password-visibility.js"', $rendered);
+        self::assertStringContainsString('href="/myapp/assets/css/inscription.css"', $rendered);
+    }
+
     public function testInvalidCsrfTokenDoesNotCreateAccount(): void
     {
         $request = (object) [
@@ -171,7 +184,7 @@ class InscriptionControllerTest extends TestCase
      * @param object $request
      * @param string $rendered
      */
-    private function createController(object $request, Session $session, string &$rendered, bool $expectRedirect = false): InscriptionController
+    private function createController(object $request, Session $session, string &$rendered, bool $expectRedirect = false, string $baseUrl = '/'): InscriptionController
     {
         $response = $this->getMockBuilder(Response::class)
             ->disableOriginalConstructor()
@@ -194,7 +207,7 @@ class InscriptionControllerTest extends TestCase
             $app->expects(self::never())->method('redirect');
         }
 
-        return new InscriptionController($app, $this->db, $session);
+        return new InscriptionController($app, $this->db, $session, new Config(['app' => ['base_url' => $baseUrl]]));
     }
 
     private function userCount(): int

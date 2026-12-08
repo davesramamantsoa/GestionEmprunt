@@ -35,6 +35,10 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/notifications', [NotificationController::class, 'index']);
         $router->post('/notifications/@id:[0-9]+', [NotificationController::class, 'traiter']);
         $router->get('/admin.php', [AdminController::class, 'index']);
+        $router->get('/historique.php', [AdminController::class, 'historique']);
+        $router->get('/liste.php', [AdminController::class, 'liste']);
+        $router->get('/filtre.php', [AdminController::class, 'filtre']);
+        $router->get('/emprunte.php', [AdminController::class, 'emprunte']);
         $router->get('/inscription', [InscriptionController::class, 'inscription']);
         $router->post('/inscription', [InscriptionController::class, 'inscription']);
         $router->get('/posts', [PostController::class, 'index']);

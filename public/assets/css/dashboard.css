@@ -75,6 +75,8 @@ h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -.045em; 
 .login-submit:hover { background: var(--blue-dark); }
 .login-submit:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .login-feedback { width: min(100%, 420px); margin-top: 1rem; padding: .8rem 1rem; color: #a93636; background: #fff1f0; border: 1px solid #f0c9c5; border-radius: 6px; line-height: 1.5; }
+.admin-access { width: min(100%, 420px); display: grid; gap: .25rem; margin-top: 1.2rem; padding: .9rem 1rem; color: #334155; background: #f8fafd; border: 1px solid #dce3ed; border-radius: 8px; font-size: .9rem; }
+.admin-access small { margin-top: .3rem; color: #8a4b10; line-height: 1.4; }
 .signup-prompt { margin-top: 1.25rem !important; color: var(--muted); }
 .signup-prompt a { color: var(--blue-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .signup-prompt a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }

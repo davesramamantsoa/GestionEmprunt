@@ -18,6 +18,9 @@ $loginCsrfToken = $loginCsrfToken ?? '';
             <a class="nav-link" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>ajouterobjet">Ajouter un objet</a>
             <a class="nav-link nav-link-emprunt" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>emprunt">Emprunter</a>
             <a class="nav-link" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>notifications">Notifications</a>
+            <?php if (($user['role'] ?? '') === 'ADMIN'): ?>
+                <a class="nav-link" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>admin.php">Administration</a>
+            <?php endif; ?>
             <form class="logout-form" method="post" action="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>deconnexion">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($loginCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <button class="logout-button" type="submit">Déconnexion</button>

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $success = $success ?? false;
+$baseUrl = $baseUrl ?? '/';
 $errors = $errors ?? [];
 $values = $values ?? ['nom_complet' => '', 'email' => ''];
 $csrfToken = $csrfToken ?? '';
@@ -16,8 +17,8 @@ $escape = static function (string $value): string {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Créer un compte — GestionEmprunt</title>
-    <link rel="stylesheet" href="/assets/css/inscription.css">
-    <script src="/assets/js/password-visibility.js" defer></script>
+    <link rel="stylesheet" href="<?= $escape($baseUrl) ?>assets/css/inscription.css">
+    <script src="<?= $escape($baseUrl) ?>assets/js/password-visibility.js" defer></script>
 </head>
 <body>
 <main class="signup-card">

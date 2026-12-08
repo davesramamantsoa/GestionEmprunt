@@ -1,11 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} — GestionEmprunt</title>
+    <link rel="stylesheet" href="{{ base_url }}assets/css/admin.css">
 </head>
 <body>
-    <h1>Hello</h1>
+<header class="admin-header">
+    <a class="brand" href="{{ base_url }}admin.php">GestionEmprunt <span>Admin</span></a>
+    <a href="{{ base_url }}">Retour à l’accueil</a>
+</header>
+<nav class="admin-nav" aria-label="Navigation administration">
+    <a href="{{ base_url }}admin.php">Tableau de bord</a>
+    <a href="{{ base_url }}historique.php">Historique</a>
+    <a href="{{ base_url }}liste.php">Liste</a>
+    <a href="{{ base_url }}filtre.php">Filtres</a>
+    <a href="{{ base_url }}emprunte.php">Emprunter</a>
+</nav>
+<main class="admin-main">
+    <p class="eyebrow">ESPACE ADMINISTRATEUR</p>
+    <h1>{{ heading }}</h1>
+
+    {% if page == 'admin' %}
+        <section class="summary-grid">
+            <a class="summary-card" href="{{ base_url }}historique.php"><strong>Historique</strong><span>Consulter les emprunts et les retours</span></a>
+            <a class="summary-card" href="{{ base_url }}liste.php"><strong>Liste</strong><span>Voir les membres, leurs objets et leurs e-mails</span></a>
+            <a class="summary-card" href="{{ base_url }}filtre.php"><strong>Filtres</strong><span>Rechercher par personne, disponibilité ou date</span></a>
+            <a class="summary-card" href="{{ base_url }}emprunte.php"><strong>Emprunter</strong><span>Ouvrir le formulaire d’emprunt existant</span></a>
+        </section>
+    {% elseif page == 'filtre' %}
+        <form class="filter-form" method="get" action="{{ base_url }}filtre.php">
+            <label>Personne <input name="personne" value="{{ filters.personne }}" maxlength="120" placeholder="Nom de l’emprunteur"></label>
+            <label>Disponibilité de l’objet
+                <select name="disponibilite">
+                    <option value="">Tous les objets</option>
+                    <option value="DISPONIBLE" {% if filters.disponibilite == 'DISPONIBLE' %}selected{% endif %}>Disponible</option>
+                    <option value="EMPRUNTE" {% if filters.disponibilite == 'EMPRUNTE' %}selected{% endif %}>Emprunté</option>
+                </select>
+            </label>
+            <label>Date d’emprunt, du <input type="date" name="date_debut" value="{{ filters.date_debut }}"></label>
+            <label>au <input type="date" name="date_fin" value="{{ filters.date_fin }}"></label>
+            <button type="submit">Appliquer les filtres</button>
+            <a href="{{ base_url }}filtre.php">Effacer</a>
+        </form>
+    {% endif %}
+
+    {% if page in ['historique', 'liste', 'filtre'] %}
+        {% if rows is empty %}
+            <p class="empty-state">Aucun résultat ne correspond à cette page ou à ces filtres.</p>
+        {% else %}
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>Nom</th>
+                        {% if page == 'historique' %}
+                            <th>Objet emprunté</th><th>Date d’emprunt</th><th>Nombre d’objets</th><th>Date de rendu</th><th>État</th>
+                        {% elseif page == 'liste' %}
+                            <th>Objet</th><th>E-mail</th><th>Disponibilité</th>
+                        {% else %}
+                            <th>Objet</th><th>E-mail</th><th>Disponibilité</th><th>Date d’emprunt</th><th>Date de rendu</th>
+                        {% endif %}
+                    </tr></thead>
+                    <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <td>{{ row.nom }}</td>
+                            {% if page == 'historique' %}
+                                <td>{{ row.objet }}</td><td>{{ row.date_emprunt }}</td><td>{{ row.nombre_objets }}</td><td>{{ row.date_rendu ?: '—' }}</td><td>{{ row.statut }}</td>
+                            {% elseif page == 'liste' %}
+                                <td>{{ row.objet }}</td><td>{{ row.email }}</td><td>{{ row.statut }}</td>
+                            {% else %}
+                                <td>{{ row.objet }}</td><td>{{ row.email }}</td><td>{{ row.statut }}</td><td>{{ row.date_emprunt }}</td><td>{{ row.date_rendu ?: '—' }}</td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    {% endif %}
+</main>
 </body>
 </html>
