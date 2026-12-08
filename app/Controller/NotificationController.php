@@ -54,7 +54,11 @@ class NotificationController
 
         $loginCsrfToken = $this->token('login_csrf_token');
         $notificationCsrfToken = $this->token('notification_csrf_token');
-        $requests = (new Emprunt($this->db))->demandesPourProprietaire($ownerId);
+        $empruntModel = new Emprunt($this->db);
+        $requests = $empruntModel->demandesPourProprietaire($ownerId);
+        $outcomes = $empruntModel->notificationsPourEmprunteur($ownerId);
+        $empruntModel->marquerNotificationsLues($ownerId);
+        $notificationCount = $empruntModel->nombreNotificationsPourUtilisateur($ownerId);
         $message = $this->session->get('notification_message', '');
         $messageType = $this->session->get('notification_message_type', 'success');
         $this->session->delete('notification_message');

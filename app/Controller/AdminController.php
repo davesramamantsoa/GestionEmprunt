@@ -124,7 +124,10 @@ class AdminController
         $this->app->redirect($this->config->baseUrl() . 'emprunt', 303);
     }
 
-    /** @param array<int,array<string,mixed>> $rows @param array<string,string> $filters */
+    /**
+     * @param array<int,array<string,mixed>> $rows
+     * @param array<string,string> $filters
+     */
     private function render(string $page, string $title, string $heading, array $rows, array $filters): void
     {
         if (!$this->authorize()) {

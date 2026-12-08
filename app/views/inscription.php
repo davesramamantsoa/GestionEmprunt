@@ -31,7 +31,7 @@ $escape = static function (string $value): string {
             <h1>Inscription réussie</h1>
             <p>Ton compte a été créé.</p>
         </section>
-        <a class="back-link" href="/">Retour à l’accueil</a>
+        <a class="back-link" href="<?= $escape($baseUrl) ?>">Retour à l’accueil</a>
     <?php else: ?>
         <p class="eyebrow">ESPACE MEMBRE</p>
         <h1>Créer un compte</h1>
@@ -46,7 +46,7 @@ $escape = static function (string $value): string {
                 </ul>
             </div>
         <?php endif; ?>
-        <form method="post" action="/inscription" class="signup-form">
+        <form method="post" action="<?= $escape($baseUrl) ?>inscription" class="signup-form">
             <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
 
             <label for="nom_complet">Nom complet</label>
@@ -69,7 +69,7 @@ $escape = static function (string $value): string {
 
             <button type="submit">S’inscrire</button>
         </form>
-        <a class="back-link" href="/">Retour à l’accueil</a>
+        <a class="back-link" href="<?= $escape($baseUrl) ?>">Retour à l’accueil</a>
     <?php endif; ?>
 </main>
 </body>

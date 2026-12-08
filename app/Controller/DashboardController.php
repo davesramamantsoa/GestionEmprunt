@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Model\Emprunt;
 use App\Model\Objet;
-use App\Model\Pret;
 use App\Model\Utilisateurs;
 use App\Utils\Config;
 use flight\database\SimplePdo;
@@ -14,6 +14,8 @@ use flight\Session;
 
 class DashboardController
 {
+    private const PAGE_SIZE = 8;
+
     /** @var Engine */
     private $app;
 
@@ -26,9 +28,7 @@ class DashboardController
     /** @var Config */
     private $config;
 
-    /**
-     * @param Engine $app
-     */
+    /** @param Engine $app */
     public function __construct(Engine $app, SimplePdo $db, Session $session, Config $config)
     {
         $this->app = $app;
@@ -39,13 +39,9 @@ class DashboardController
 
     public function index(): void
     {
-        $loginCsrfToken = $this->session->get('login_csrf_token');
-        if (!is_string($loginCsrfToken) || strlen($loginCsrfToken) !== 64) {
-            $loginCsrfToken = bin2hex(random_bytes(32));
-            $this->session->set('login_csrf_token', $loginCsrfToken);
-        }
-
-        $loginError = $this->session->get('login_error');
+        $baseUrl = $this->config->baseUrl();
+        $loginCsrfToken = $this->token('login_csrf_token');
+        $loginError = $this->session->get('login_error', '');
         $this->session->delete('login_error');
         $loginEmail = $this->session->get('login_email', '');
         $this->session->delete('login_email');
@@ -59,7 +55,18 @@ class DashboardController
         $userId = filter_var($this->session->get('utilisateur_id'), FILTER_VALIDATE_INT);
         $user = null;
         $objects = [];
+        $loans = [];
+        $objectCount = 0;
         $loanCount = 0;
+        $notificationCount = 0;
+        $objectFilter = null;
+        $loanFilter = null;
+        $objectPage = 1;
+        $loanPage = 1;
+        $objectPages = 1;
+        $loanPages = 1;
+        $filteredObjectCount = 0;
+        $filteredLoanCount = 0;
 
         if (is_int($userId) && $userId > 0) {
             $userRecord = (new Utilisateurs($this->db))->find($userId);
@@ -69,35 +76,71 @@ class DashboardController
                     'nom_complet' => (string) ($userData['nom_complet'] ?? ''),
                     'role' => (string) ($userData['role'] ?? 'MEMBRE'),
                 ];
+                $empruntModel = new Emprunt($this->db);
+                $objetModel = new Objet($this->db);
+                $notificationCount = $empruntModel->nombreNotificationsPourUtilisateur($userId);
 
-                $objectRecords = (new Objet($this->db))
-                    ->eq('proprietaire_id', $userId)
-                    ->findAll();
-                foreach ($objectRecords as $objectRecord) {
-                    if (!$objectRecord instanceof Objet || $objectRecord->supprime_le !== null) {
-                        continue;
-                    }
-                    $objectData = $objectRecord->getData();
-                    $objects[] = [
-                        'titre' => (string) ($objectData['titre'] ?? ''),
-                        'statut' => (string) ($objectData['statut'] ?? ''),
-                        'date_creation' => (string) ($objectData['date_creation'] ?? ''),
-                    ];
-                }
+                $query = $this->app->request()->query;
+                $objectStatusInput = is_object($query) ? ($query->objets_statut ?? null) : null;
+                $loanStatusInput = is_object($query) ? ($query->emprunts_statut ?? null) : null;
+                $objectFilter = is_string($objectStatusInput) && in_array(
+                    $objectStatusInput,
+                    ['DISPONIBLE', 'EMPRUNTE', 'ARCHIVE'],
+                    true
+                ) ? $objectStatusInput : null;
+                $loanFilter = is_string($loanStatusInput) && in_array(
+                    $loanStatusInput,
+                    ['EN_ATTENTE', 'EN_COURS', 'RENDU', 'ANNULE'],
+                    true
+                ) ? $loanStatusInput : null;
+                $objectPage = $this->pageNumber(is_object($query) ? ($query->objets_page ?? null) : null);
+                $loanPage = $this->pageNumber(is_object($query) ? ($query->emprunts_page ?? null) : null);
 
-                $loanRecords = (new Pret($this->db))
-                    ->eq('emprunteur_id', $userId)
-                    ->findAll();
-                $loanCount = count($loanRecords);
+                $objectCount = $objetModel->compterPourProprietaire($userId, null);
+                $loanCount = $empruntModel->compterEmpruntsPourEmprunteur($userId, null);
+                $filteredObjectCount = $objetModel->compterPourProprietaire($userId, $objectFilter);
+                $filteredLoanCount = $empruntModel->compterEmpruntsPourEmprunteur($userId, $loanFilter);
+                $objectPages = max(1, (int) ceil($filteredObjectCount / self::PAGE_SIZE));
+                $loanPages = max(1, (int) ceil($filteredLoanCount / self::PAGE_SIZE));
+                $objectPage = min($objectPage, $objectPages);
+                $loanPage = min($loanPage, $loanPages);
+                $objects = $objetModel->pourProprietaire(
+                    $userId,
+                    $objectFilter,
+                    self::PAGE_SIZE,
+                    ($objectPage - 1) * self::PAGE_SIZE
+                );
+                $loans = $empruntModel->empruntsPourEmprunteur(
+                    $userId,
+                    $loanFilter,
+                    self::PAGE_SIZE,
+                    ($loanPage - 1) * self::PAGE_SIZE
+                );
             }
         }
 
-        $baseUrl = $this->config->baseUrl();
         ob_start();
         require dirname(__DIR__) . '/views/accueil.php';
         $html = ob_get_clean();
         if ($html !== false) {
             $this->app->response()->write($html);
         }
+    }
+
+    private function token(string $key): string
+    {
+        $token = $this->session->get($key);
+        if (!is_string($token) || strlen($token) !== 64) {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set($key, $token);
+        }
+        return $token;
+    }
+
+    /** @param mixed $value */
+    private function pageNumber($value): int
+    {
+        $page = filter_var($value, FILTER_VALIDATE_INT);
+        return is_int($page) && $page > 0 ? $page : 1;
     }
 }

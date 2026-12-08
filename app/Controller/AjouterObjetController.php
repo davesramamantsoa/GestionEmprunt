@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\Categorie;
+use App\Model\Emprunt;
 use App\Model\Objet;
 use App\Model\Utilisateurs;
 use App\Utils\Config;
@@ -50,6 +51,7 @@ class AjouterObjetController
         }
         $userData = $user->getData();
         $member = ['nom_complet' => (string) ($userData['nom_complet'] ?? '')];
+        $notificationCount = (new Emprunt($this->db))->nombreNotificationsPourUtilisateur($userId);
 
         $loginCsrfToken = $this->session->get('login_csrf_token');
         if (!is_string($loginCsrfToken) || strlen($loginCsrfToken) !== 64) {

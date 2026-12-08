@@ -7,6 +7,7 @@ $user = $user ?? null;
 $loginCsrfToken = $loginCsrfToken ?? '';
 $notificationCsrfToken = $notificationCsrfToken ?? '';
 $requests = $requests ?? [];
+$outcomes = $outcomes ?? [];
 $message = $message ?? '';
 $messageType = $messageType ?? 'success';
 $escape = static function ($value): string {
@@ -26,9 +27,9 @@ $escape = static function ($value): string {
 <?php require __DIR__ . '/navbar.php'; ?>
 <main class="dashboard notifications-page">
     <section class="notification-heading">
-        <p class="eyebrow">ESPACE PROPRIÉTAIRE</p>
-        <h1>Demandes d’emprunt</h1>
-        <p>Les demandes reçues pour tes objets apparaissent ici. Tu peux accepter ou refuser chacune d’elles.</p>
+        <p class="eyebrow">CENTRE DE NOTIFICATIONS</p>
+        <h1>Notifications</h1>
+        <p>Gère les demandes reçues pour tes objets et consulte les réponses à tes demandes d’emprunt.</p>
     </section>
 
     <?php if ($message !== ''): ?>
@@ -37,9 +38,12 @@ $escape = static function ($value): string {
         </p>
     <?php endif; ?>
 
-    <?php if ($requests === []): ?>
-        <section class="notification-empty">Tu n’as aucune nouvelle demande d’emprunt.</section>
-    <?php else: ?>
+    <?php if ($requests === [] && $outcomes === []): ?>
+        <section class="notification-empty">Tu n’as aucune nouvelle notification.</section>
+    <?php endif; ?>
+
+    <?php if ($requests !== []): ?>
+        <h2 class="notification-section-title">Demandes reçues</h2>
         <section class="notification-list" aria-label="Demandes en attente">
             <?php foreach ($requests as $request): ?>
                 <article class="notification-card">
@@ -69,6 +73,38 @@ $escape = static function ($value): string {
                         <button class="accept-request" name="decision" value="accepter" type="submit">Accepter</button>
                         <button class="reject-request" name="decision" value="refuser" type="submit">Refuser</button>
                     </form>
+                </article>
+            <?php endforeach; ?>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($outcomes !== []): ?>
+        <h2 class="notification-section-title">Réponses à mes demandes</h2>
+        <section class="notification-list" aria-label="Réponses aux demandes d’emprunt">
+            <?php foreach ($outcomes as $outcome): ?>
+                <?php
+                $result = (string) ($outcome['resultat_notification'] ?? '');
+                $outcomeTitle = 'Mise à jour de ta demande';
+                $outcomeText = 'La demande concernant cet objet a changé de statut.';
+                $outcomeClass = 'is-neutral';
+                if ($result === 'ACCEPTEE') {
+                    $outcomeTitle = 'Demande acceptée';
+                    $outcomeText = 'Le propriétaire a accepté ta demande pour cet objet.';
+                    $outcomeClass = 'is-accepted';
+                } elseif ($result === 'REFUSEE') {
+                    $outcomeTitle = 'Demande refusée';
+                    $outcomeText = 'Le propriétaire a refusé ta demande pour cet objet.';
+                    $outcomeClass = 'is-refused';
+                } elseif ($result === 'AUTRE_DEMANDE_ACCEPTEE') {
+                    $outcomeTitle = 'Objet attribué';
+                    $outcomeText = 'Le propriétaire a accepté une autre demande pour cet objet.';
+                    $outcomeClass = 'is-neutral';
+                }
+                ?>
+                <article class="notification-card outcome-card <?= $escape($outcomeClass) ?>">
+                    <span class="pending-label"><?= $escape($outcomeTitle) ?></span>
+                    <h2><?= $escape($outcome['objet_titre'] ?? '') ?></h2>
+                    <p><?= $escape($outcomeText) ?></p>
                 </article>
             <?php endforeach; ?>
         </section>

@@ -46,7 +46,9 @@ class NotificationControllerTest extends TestCase
             date_emprunt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             date_retour_prevue TEXT,
             date_retour_effective TEXT,
-            notes TEXT
+            notes TEXT,
+            resultat_notification TEXT NULL,
+            emprunteur_notification_lue INTEGER NOT NULL DEFAULT 1
         )");
         $this->db->exec("INSERT INTO utilisateurs (id, nom_complet) VALUES
             (10, 'Propriétaire'), (20, 'Demandeur')");

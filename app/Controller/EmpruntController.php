@@ -52,6 +52,7 @@ class EmpruntController
         }
         $userData = $userRecord->getData();
         $user = ['nom_complet' => (string) ($userData['nom_complet'] ?? '')];
+        $notificationCount = (new Emprunt($this->db))->nombreNotificationsPourUtilisateur($userId);
 
         $loginCsrfToken = $this->session->get('login_csrf_token');
         if (!is_string($loginCsrfToken) || strlen($loginCsrfToken) !== 64) {
