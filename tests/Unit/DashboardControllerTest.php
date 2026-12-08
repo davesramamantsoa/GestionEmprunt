@@ -68,7 +68,9 @@ class DashboardControllerTest extends TestCase
             date_emprunt TEXT NOT NULL,
             date_retour_prevue TEXT,
             date_retour_effective TEXT,
-            notes TEXT
+            notes TEXT,
+            resultat_notification TEXT NULL,
+            emprunteur_notification_lue INTEGER NOT NULL DEFAULT 1
         )');
         $db->exec("INSERT INTO utilisateurs (id, nom_complet, email, mot_de_passe_hash) VALUES
             (1, 'Membre Un', 'un@example.test', 'hash'),
@@ -96,9 +98,10 @@ class DashboardControllerTest extends TestCase
 
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
-            ->addMethods(['response'])
+            ->addMethods(['response', 'request'])
             ->getMock();
         $app->method('response')->willReturn($response);
+        $app->method('request')->willReturn((object) ['query' => new \stdClass()]);
 
         $session = new Session(['start_session' => false, 'test_mode' => true]);
         $session->set('utilisateur_id', 1);

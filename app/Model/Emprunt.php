@@ -98,6 +98,97 @@ class Emprunt extends ActiveRecord
         return is_array($rows) ? $rows : [];
     }
 
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    public function notificationsPourEmprunteur(int $emprunteurId): array
+    {
+        $statement = $this->db->prepare(
+            "SELECT p.id, p.objet_id, p.resultat_notification, p.date_emprunt,
+                    o.titre AS objet_titre
+             FROM prets p
+             INNER JOIN objets o ON o.id = p.objet_id
+             WHERE p.emprunteur_id = ?
+               AND p.resultat_notification IS NOT NULL
+               AND p.emprunteur_notification_lue = 0
+             ORDER BY p.date_emprunt DESC, p.id DESC"
+        );
+        $statement->execute([$emprunteurId]);
+        $rows = $statement->fetchAll(\PDO::FETCH_ASSOC);
+        return is_array($rows) ? $rows : [];
+    }
+
+    public function marquerNotificationsLues(int $emprunteurId): void
+    {
+        $statement = $this->db->prepare(
+            'UPDATE prets SET emprunteur_notification_lue = 1
+             WHERE emprunteur_id = ? AND resultat_notification IS NOT NULL
+               AND emprunteur_notification_lue = 0'
+        );
+        $statement->execute([$emprunteurId]);
+    }
+
+    public function nombreNotificationsPourUtilisateur(int $utilisateurId): int
+    {
+        $statement = $this->db->prepare(
+            "SELECT
+                (SELECT COUNT(*)
+                 FROM prets p INNER JOIN objets o ON o.id = p.objet_id
+                 WHERE o.proprietaire_id = ? AND p.statut = 'EN_ATTENTE'
+                   AND o.supprime_le IS NULL)
+                +
+                (SELECT COUNT(*) FROM prets p
+                 WHERE p.emprunteur_id = ?
+                   AND p.resultat_notification IS NOT NULL
+                   AND p.emprunteur_notification_lue = 0)"
+        );
+        $statement->execute([$utilisateurId, $utilisateurId]);
+        return (int) $statement->fetchColumn();
+    }
+
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    public function empruntsPourEmprunteur(
+        int $emprunteurId,
+        ?string $statut,
+        int $limit,
+        int $offset
+    ): array {
+        $sql = "SELECT p.id, p.statut, p.date_emprunt, p.date_retour_prevue,
+                       o.titre AS objet_titre, u.nom_complet AS proprietaire_nom
+                FROM prets p
+                INNER JOIN objets o ON o.id = p.objet_id
+                INNER JOIN utilisateurs u ON u.id = o.proprietaire_id
+                WHERE p.emprunteur_id = ?";
+        $params = [$emprunteurId];
+        if ($statut !== null) {
+            $sql .= ' AND p.statut = ?';
+            $params[] = $statut;
+        }
+        $sql .= ' ORDER BY p.date_emprunt DESC, p.id DESC LIMIT ? OFFSET ?';
+        $params[] = $limit;
+        $params[] = $offset;
+
+        $statement = $this->db->prepare($sql);
+        $statement->execute($params);
+        $rows = $statement->fetchAll(\PDO::FETCH_ASSOC);
+        return is_array($rows) ? $rows : [];
+    }
+
+    public function compterEmpruntsPourEmprunteur(int $emprunteurId, ?string $statut): int
+    {
+        $sql = 'SELECT COUNT(*) FROM prets WHERE emprunteur_id = ?';
+        $params = [$emprunteurId];
+        if ($statut !== null) {
+            $sql .= ' AND statut = ?';
+            $params[] = $statut;
+        }
+        $statement = $this->db->prepare($sql);
+        $statement->execute($params);
+        return (int) $statement->fetchColumn();
+    }
+
     public function accepter(int $demandeId, int $proprietaireId): bool
     {
         $this->db->beginTransaction();
@@ -138,7 +229,9 @@ class Emprunt extends ActiveRecord
             }
 
             $accept = $this->db->prepare(
-                "UPDATE prets SET statut = 'EN_COURS' WHERE id = ? AND objet_id = ? AND statut = 'EN_ATTENTE'"
+                "UPDATE prets
+                 SET statut = 'EN_COURS', resultat_notification = 'ACCEPTEE', emprunteur_notification_lue = 0
+                 WHERE id = ? AND objet_id = ? AND statut = 'EN_ATTENTE'"
             );
             $accept->execute([$demandeId, $objetId]);
             if ($accept->rowCount() !== 1) {
@@ -147,7 +240,8 @@ class Emprunt extends ActiveRecord
             }
 
             $closeOthers = $this->db->prepare(
-                "UPDATE prets SET statut = 'ANNULE'
+                "UPDATE prets
+                 SET statut = 'ANNULE', resultat_notification = 'AUTRE_DEMANDE_ACCEPTEE', emprunteur_notification_lue = 0
                  WHERE objet_id = ? AND id <> ? AND statut = 'EN_ATTENTE'"
             );
             $closeOthers->execute([$objetId, $demandeId]);
@@ -165,7 +259,8 @@ class Emprunt extends ActiveRecord
     public function refuser(int $demandeId, int $proprietaireId): bool
     {
         $statement = $this->db->prepare(
-            "UPDATE prets SET statut = 'ANNULE'
+            "UPDATE prets
+             SET statut = 'ANNULE', resultat_notification = 'REFUSEE', emprunteur_notification_lue = 0
              WHERE id = ? AND statut = 'EN_ATTENTE'
                AND EXISTS (
                    SELECT 1 FROM objets o

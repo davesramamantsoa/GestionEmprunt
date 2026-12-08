@@ -48,7 +48,9 @@ class EmpruntTest extends TestCase
             date_emprunt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             date_retour_prevue TEXT,
             date_retour_effective TEXT,
-            notes TEXT
+            notes TEXT,
+            resultat_notification TEXT NULL,
+            emprunteur_notification_lue INTEGER NOT NULL DEFAULT 1
         )");
         $this->db->exec("INSERT INTO objets (id, proprietaire_id, statut) VALUES
             (1, 10, 'DISPONIBLE'), (2, 10, 'EMPRUNTE'), (3, 10, 'DISPONIBLE')");
@@ -78,6 +80,13 @@ class EmpruntTest extends TestCase
         self::assertSame('EMPRUNTE', $this->db->fetchField('SELECT statut FROM objets WHERE id = 1'));
         self::assertSame('EN_COURS', $this->db->fetchField('SELECT statut FROM prets WHERE emprunteur_id = 20'));
         self::assertSame('ANNULE', $this->db->fetchField('SELECT statut FROM prets WHERE emprunteur_id = 21'));
+        self::assertSame('ACCEPTEE', $this->db->fetchField('SELECT resultat_notification FROM prets WHERE emprunteur_id = 20'));
+        self::assertSame('AUTRE_DEMANDE_ACCEPTEE', $this->db->fetchField('SELECT resultat_notification FROM prets WHERE emprunteur_id = 21'));
+        self::assertSame(1, $model->nombreNotificationsPourUtilisateur(20));
+        self::assertSame(1, $model->nombreNotificationsPourUtilisateur(21));
+        self::assertCount(1, $model->notificationsPourEmprunteur(20));
+        $model->marquerNotificationsLues(20);
+        self::assertSame(0, $model->nombreNotificationsPourUtilisateur(20));
         self::assertFalse($model->accepter($firstId, 10));
     }
 
@@ -90,6 +99,8 @@ class EmpruntTest extends TestCase
         self::assertFalse($model->refuser($requestId, 999));
         self::assertTrue($model->refuser($requestId, 10));
         self::assertSame('ANNULE', $this->db->fetchField('SELECT statut FROM prets WHERE id = ?', [$requestId]));
+        self::assertSame('REFUSEE', $this->db->fetchField('SELECT resultat_notification FROM prets WHERE id = ?', [$requestId]));
+        self::assertSame(1, $model->nombreNotificationsPourUtilisateur(20));
         self::assertSame('DISPONIBLE', $this->db->fetchField('SELECT statut FROM objets WHERE id = 3'));
     }
 
