@@ -28,4 +28,14 @@ class Objet extends ActiveRecord
     {
         parent::__construct($databaseConnection, 'objets');
     }
+
+    public function ajouter(int $proprietaireId, int $categorieId, string $titre, ?string $description): void
+    {
+        $this->copyFrom([
+            'proprietaire_id' => $proprietaireId,
+            'categorie_id' => $categorieId,
+            'titre' => $titre,
+            'description' => $description,
+        ])->insert();
+    }
 }

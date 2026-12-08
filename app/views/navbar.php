@@ -15,7 +15,7 @@ $loginCsrfToken = $loginCsrfToken ?? '';
     <?php if (is_array($user)): ?>
         <nav class="member-nav" aria-label="Navigation membre">
             <span class="member-greeting">Bonjour, <?= htmlspecialchars($user['nom_complet'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
-            <span class="nav-placeholder" aria-disabled="true">Ajouter un objet</span>
+            <a class="nav-link" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>ajouterobjet">Ajouter un objet</a>
             <span class="nav-placeholder" aria-disabled="true">Emprunter</span>
             <span class="nav-placeholder" aria-disabled="true">Notifications</span>
             <form class="logout-form" method="post" action="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>deconnexion">

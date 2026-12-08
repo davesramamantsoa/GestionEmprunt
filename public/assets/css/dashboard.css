@@ -43,8 +43,10 @@ a { color: inherit; text-decoration: none; }
 
 .member-nav { display: flex; align-items: center; justify-content: flex-end; gap: clamp(.55rem, 1.6vw, 1.35rem); }
 .member-greeting { color: #334155; font-size: .9rem; font-weight: 650; }
-.nav-placeholder, .signup-link { color: #526078; font-size: .88rem; white-space: nowrap; }
+.nav-placeholder, .nav-link, .signup-link { color: #526078; font-size: .88rem; white-space: nowrap; }
 .nav-placeholder { cursor: not-allowed; opacity: .64; }
+.nav-link { color: var(--blue); font-weight: 700; }
+.nav-link:hover { color: var(--blue-dark); }
 .signup-link { color: var(--blue); font-weight: 700; }
 .signup-link:hover { color: var(--blue-dark); }
 .logout-form { margin: 0; }

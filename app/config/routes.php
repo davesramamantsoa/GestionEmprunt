@@ -10,6 +10,7 @@
 
 use App\Controller\DashboardController;
 use App\Controller\AdminController;
+use App\Controller\AjouterObjetController;
 use App\Controller\InscriptionController;
 use App\Controller\LoginController;
 use App\Controller\LogoutController;
@@ -25,6 +26,8 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/', [DashboardController::class, 'index']);
         $router->post('/', [LoginController::class, 'login']);
         $router->post('/deconnexion', [LogoutController::class, 'logout']);
+        $router->get('/ajouterobjet', [AjouterObjetController::class, 'form']);
+        $router->post('/ajouterobjet', [AjouterObjetController::class, 'form']);
         $router->get('/admin.php', [AdminController::class, 'index']);
         $router->get('/inscription', [InscriptionController::class, 'inscription']);
         $router->post('/inscription', [InscriptionController::class, 'inscription']);

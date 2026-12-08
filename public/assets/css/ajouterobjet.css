@@ -1,0 +1,49 @@
+.object-form-card {
+    width: min(100%, 700px);
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 2.2rem);
+    background: #ffffff;
+    border: 1px solid #e5eaf2;
+    border-radius: 17px;
+    box-shadow: 0 8px 28px rgb(15 23 42 / 5%);
+}
+
+.object-form-card h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.2rem); letter-spacing: -.04em; }
+.form-intro { margin: .55rem 0 1.5rem; color: #64748b; line-height: 1.6; }
+.object-form { display: grid; gap: .65rem; }
+.object-form label { margin-top: .35rem; color: #334155; font-size: .9rem; font-weight: 650; }
+.object-form label span { color: #94a3b8; font-weight: 400; }
+.object-form input, .object-form select, .object-form textarea {
+    width: 100%;
+    padding: .8rem .9rem;
+    color: #172033;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+.object-form input, .object-form select { min-height: 3rem; }
+.object-form textarea { min-height: 8rem; resize: vertical; line-height: 1.55; }
+.object-form input:focus-visible, .object-form select:focus-visible, .object-form textarea:focus-visible {
+    outline: 3px solid rgb(37 99 235 / 18%);
+    border-color: #2563eb;
+}
+.object-submit {
+    min-height: 3rem;
+    margin-top: 1rem;
+    padding: .75rem 1rem;
+    color: #ffffff;
+    background: #2563eb;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.object-submit:hover { background: #1d4ed8; }
+.object-submit:focus-visible { outline: 3px solid rgb(37 99 235 / 30%); outline-offset: 3px; }
+.form-errors, .form-notice, .form-success { margin: 1rem 0; padding: .85rem 1rem; border-radius: 8px; line-height: 1.5; }
+.form-errors { color: #a93636; background: #fff1f0; border: 1px solid #f0c9c5; }
+.form-errors ul { margin: 0; padding-left: 1.25rem; }
+.form-notice { color: #805b0b; background: #fff8e5; border: 1px solid #f2dda7; }
+.form-success { color: #17623e; background: #ecfdf3; border: 1px solid #b8e8c9; }
