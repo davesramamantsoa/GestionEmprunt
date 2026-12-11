@@ -16,6 +16,7 @@ use App\Controller\InscriptionController;
 use App\Controller\LoginController;
 use App\Controller\LogoutController;
 use App\Controller\NotificationController;
+use App\Controller\MotDePasseOublieController;
 use App\Controller\PostController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
@@ -41,6 +42,10 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/emprunte.php', [AdminController::class, 'emprunte']);
         $router->get('/inscription', [InscriptionController::class, 'inscription']);
         $router->post('/inscription', [InscriptionController::class, 'inscription']);
+        $router->get('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'demander']);
+        $router->post('/mot-de-passe-oublie', [MotDePasseOublieController::class, 'demander']);
+        $router->get('/reinitialiser-mot-de-passe', [MotDePasseOublieController::class, 'reinitialiser']);
+        $router->post('/reinitialiser-mot-de-passe', [MotDePasseOublieController::class, 'reinitialiser']);
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
 

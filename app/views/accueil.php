@@ -80,6 +80,7 @@ $loginEmail = $loginEmail ?? '';
 
                 <button class="login-submit" type="submit">Se connecter</button>
             </form>
+            <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>mot-de-passe-oublie">Mot de passe oublié ?</a>
             <p class="signup-prompt">Pas encore de compte ? <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>inscription">Créer un compte</a></p>
         </section>
     <?php else: ?>
