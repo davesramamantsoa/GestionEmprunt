@@ -62,11 +62,19 @@ class MotDePasseOublieController
                 }
             }
             $this->session->set('reset_request_sent', true);
+            if ($link !== '' && $this->config->isDebug()) {
+                $this->session->set('reset_request_link', $link);
+            }
             $this->app->redirect('/mot-de-passe-oublie', 303);
             return;
         }
         $sent = $this->session->get('reset_request_sent') === true;
         $this->session->delete('reset_request_sent');
+        $savedLink = $this->session->get('reset_request_link');
+        $this->session->delete('reset_request_link');
+        if (is_string($savedLink)) {
+            $link = $savedLink;
+        }
         $setupError = $this->session->get('reset_request_setup_error') === true;
         $this->session->delete('reset_request_setup_error');
         $this->render('mot-de-passe-oublie', ['csrfToken' => $token, 'sent' => $sent, 'link' => $link, 'setupError' => $setupError]);
@@ -123,6 +131,7 @@ class MotDePasseOublieController
     private function render(string $view, array $data): void
     {
         $data['baseUrl'] = $this->config->baseUrl();
+        $data['cspNonce'] = (string) $this->app->get('csp_nonce');
         ob_start();
         extract($data, EXTR_SKIP);
         require dirname(__DIR__) . '/views/' . $view . '.php';
