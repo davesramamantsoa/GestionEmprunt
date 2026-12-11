@@ -60,6 +60,14 @@ class DashboardController
         $objectCount = 0;
         $loanCount = 0;
         $notificationCount = 0;
+        $lateLoanCount = 0;
+        $pendingRequestCount = 0;
+        $lateOnly = false;
+        $corbeilleCsrfToken = $this->session->get('corbeille_csrf');
+        if (!is_string($corbeilleCsrfToken) || strlen($corbeilleCsrfToken) !== 64) {
+            $corbeilleCsrfToken = bin2hex(random_bytes(32));
+            $this->session->set('corbeille_csrf', $corbeilleCsrfToken);
+        }
         $objectFilter = null;
         $loanFilter = null;
         $objectPage = 1;
@@ -76,10 +84,15 @@ class DashboardController
                 $user = [
                     'nom_complet' => (string) ($userData['nom_complet'] ?? ''),
                     'role' => (string) ($userData['role'] ?? 'MEMBRE'),
+                    'langue' => (string) ($userData['langue'] ?? 'fr'),
                 ];
                 $empruntModel = new Emprunt($this->db);
                 $objetModel = new Objet($this->db);
-                $notificationCount = $empruntModel->nombreNotificationsPourUtilisateur($userId);
+                if ((int) ($userData['notifications_active'] ?? 1) === 1) {
+                    $notificationCount = $empruntModel->nombreNotificationsPourUtilisateur($userId);
+                    $lateLoanCount = $empruntModel->nombreRetardsPourEmprunteur($userId);
+                    $pendingRequestCount = $empruntModel->nombreDemandesEnAttentePourProprietaire($userId);
+                }
 
                 $query = $this->app->request()->query;
                 $objectStatusInput = is_object($query) ? ($query->objets_statut ?? null) : null;
@@ -94,13 +107,17 @@ class DashboardController
                     ['EN_ATTENTE', 'EN_COURS', 'RENDU', 'ANNULE'],
                     true
                 ) ? $loanStatusInput : null;
+                $lateOnly = is_object($query) && (string) ($query->retards ?? '') === '1';
+                if ($lateOnly) {
+                    $loanFilter = 'EN_COURS';
+                }
                 $objectPage = $this->pageNumber(is_object($query) ? ($query->objets_page ?? null) : null);
                 $loanPage = $this->pageNumber(is_object($query) ? ($query->emprunts_page ?? null) : null);
 
                 $objectCount = $objetModel->compterPourProprietaire($userId, null);
                 $loanCount = $empruntModel->compterEmpruntsPourEmprunteur($userId, null);
                 $filteredObjectCount = $objetModel->compterPourProprietaire($userId, $objectFilter);
-                $filteredLoanCount = $empruntModel->compterEmpruntsPourEmprunteur($userId, $loanFilter);
+                $filteredLoanCount = $empruntModel->compterEmpruntsPourEmprunteur($userId, $loanFilter, $lateOnly);
                 $objectPages = max(1, (int) ceil($filteredObjectCount / self::PAGE_SIZE));
                 $loanPages = max(1, (int) ceil($filteredLoanCount / self::PAGE_SIZE));
                 $objectPage = min($objectPage, $objectPages);
@@ -115,7 +132,8 @@ class DashboardController
                     $userId,
                     $loanFilter,
                     self::PAGE_SIZE,
-                    ($loanPage - 1) * self::PAGE_SIZE
+                    ($loanPage - 1) * self::PAGE_SIZE,
+                    $lateOnly
                 );
             }
         }

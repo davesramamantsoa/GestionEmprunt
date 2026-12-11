@@ -87,20 +87,20 @@ Les migrations sont versionnées dans `migrations/`. Les fichiers `.sql` sont po
 
 | Besoin | État et prochaine étape |
 |---|---|
-| 1. Authentification | Inscription, connexion, déconnexion, CSRF et hachage présents. Mot de passe oublié, confirmation e-mail et limite de tentatives à ajouter. |
-| 2. Autorisation | Rôle admin et accès aux pages admin contrôlés côté serveur; les prêts vérifient aussi la propriété. Continuer à protéger toute nouvelle route et API. |
-| 3. Navigation | Navigation membre et admin présentes. Vérifier chaque nouveau lien et garder une page 404 métier à prévoir. |
+| 1. Authentification | Inscription, connexion, déconnexion et réinitialisation à jeton expirant/unique présentes. Livraison e-mail réelle, vérification d'adresse et limite de tentatives restent à faire. |
+| 2. Autorisation | Rôle admin et accès aux pages admin contrôlés côté serveur; les prêts vérifient aussi la propriété. La suppression définitive est réservée à l'admin. |
+| 3. Navigation | Navigation membre et admin présentes, avec accès à la corbeille et aux préférences. Une page 404 métier reste à prévoir. |
 | 4. Liste | Pagination et filtres du tableau de bord; filtres admin. Ajouter pagination aux longues listes admin. |
 | 5. Détail | Prêts reliés à l'emprunteur et l'objet; une page de détail dédiée reste à créer. |
-| 6. Formulaire | Validation serveur, erreurs, CSRF et conservation des champs non secrets présents sur inscription/emprunt. |
-| 7. Suppression | Suppression logique d'objet prévue au schéma. Ajouter confirmation, journal d'action et restauration à l'interface. |
-| 8. Tableau de bord | Résumé membre, listes filtrables et pagination; raccourcis admin disponibles. Ajouter des indicateurs admin agrégés si nécessaire. |
-| 9. Profil | Langue et vérification e-mail prévues au schéma; écran profil et changement de mot de passe restent à faire. |
-| 10. Retour utilisateur | Messages de succès/erreur et compteur de notifications présents. Ajouter un retour à chaque nouvelle action. |
+| 6. Formulaire | Validation serveur, CSRF et conservation des champs non secrets présents. Les envois POST peuvent être réessayés après une perte réseau. |
+| 7. Suppression | Corbeille, restauration, journal des opérations et suppression définitive admin présentes; l'historique des prêts bloque l'effacement définitif. |
+| 8. Tableau de bord | Résumé membre, listes filtrables, pagination et alertes de retards/demandes en attente. Le projet ne suit pas de quantités de stock. |
+| 9. Profil | Préférences de langue et de notifications persistées par compte. Vérification d'e-mail et gestion complète du profil restent à faire. |
+| 10. Retour utilisateur | Messages d'action, états en ligne/hors ligne et compteur de notifications présents; vérifier visuellement les parcours sur mobile et ordinateur. |
 
-### Compte admin de démonstration
+### Compte administrateur
 
-L'accueil affiche les identifiants `admin@gmail.com` / `1234` comme demandé pour la démonstration. Ce mot de passe est faible et affiché publiquement; ne pas déployer ainsi. Le compte admin présent dans la base locale a actuellement un autre mot de passe enregistré. Pour rendre les identifiants affichés utilisables, créer/réinitialiser explicitement le compte dans la base de développement, puis retirer l'encart et utiliser un secret fort avant toute mise en ligne. La base conserve un hash, jamais le mot de passe en clair.
+Aucun identifiant administrateur n'est affiché sur la page publique. Le compte administrateur est géré dans la base de développement; son mot de passe reste stocké sous forme de hash.
 
 ## Vérifications et tests
 

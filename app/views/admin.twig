@@ -14,6 +14,7 @@
 <nav class="admin-nav" aria-label="Navigation administration">
     <a href="{{ base_url }}admin.php">Tableau de bord</a>
     <a href="{{ base_url }}historique.php">Historique</a>
+    <a href="{{ base_url }}journal.php">Journal</a>
     <a href="{{ base_url }}liste.php">Liste</a>
     <a href="{{ base_url }}filtre.php">Filtres</a>
     <a href="{{ base_url }}emprunte.php">Emprunter</a>
@@ -25,6 +26,7 @@
     {% if page == 'admin' %}
         <section class="summary-grid">
             <a class="summary-card" href="{{ base_url }}historique.php"><strong>Historique</strong><span>Consulter les emprunts et les retours</span></a>
+            <a class="summary-card" href="{{ base_url }}journal.php"><strong>Journal des actions</strong><span>Consulter les suppressions et restaurations</span></a>
             <a class="summary-card" href="{{ base_url }}liste.php"><strong>Liste</strong><span>Voir les membres, leurs objets et leurs e-mails</span></a>
             <a class="summary-card" href="{{ base_url }}filtre.php"><strong>Filtres</strong><span>Rechercher par personne, disponibilité ou date</span></a>
             <a class="summary-card" href="{{ base_url }}emprunte.php"><strong>Emprunter</strong><span>Ouvrir le formulaire d’emprunt existant</span></a>
@@ -46,14 +48,16 @@
         </form>
     {% endif %}
 
-    {% if page in ['historique', 'liste', 'filtre'] %}
+    {% if page in ['historique', 'liste', 'filtre', 'journal'] %}
         {% if rows is empty %}
             <p class="empty-state">Aucun résultat ne correspond à cette page ou à ces filtres.</p>
         {% else %}
             <div class="table-wrap">
                 <table>
                     <thead><tr>
-                        <th>Nom</th>
+                        {% if page == 'journal' %}
+                            <th>Utilisateur</th><th>Action</th><th>Objet</th><th>Date</th>
+                        {% else %}<th>Nom</th>{% endif %}
                         {% if page == 'historique' %}
                             <th>Objet emprunté</th><th>Date d’emprunt</th><th>Nombre d’objets</th><th>Date de rendu</th><th>État</th>
                         {% elseif page == 'liste' %}
@@ -65,7 +69,9 @@
                     <tbody>
                     {% for row in rows %}
                         <tr>
-                            <td>{{ row.nom }}</td>
+                            {% if page == 'journal' %}
+                                <td>{{ row.nom ?: 'Compte supprimé' }}</td><td>{{ row.action }}</td><td>{{ row.objet_id ?: '—' }}</td><td>{{ row.date_action }}</td>
+                            {% else %}<td>{{ row.nom }}</td>{% endif %}
                             {% if page == 'historique' %}
                                 <td>{{ row.objet }}</td><td>{{ row.date_emprunt }}</td><td>{{ row.nombre_objets }}</td><td>{{ row.date_rendu ?: '—' }}</td><td>{{ row.statut }}</td>
                             {% elseif page == 'liste' %}

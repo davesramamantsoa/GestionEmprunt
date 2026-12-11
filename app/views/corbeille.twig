@@ -1,0 +1,33 @@
+{% extends 'app_layout.twig' %}
+
+{% block title %}Corbeille — GestionEmprunt{% endblock %}
+{% block head %}<script src="{{ base_url }}assets/js/offline-forms.js" defer></script>{% endblock %}
+{% block body %}
+<p><a href="{{ base_url }}">← Retour aux activités</a></p>
+<section class="card">
+    <h1>Corbeille</h1>
+    <p>Les objets supprimés restent liés à leur historique d’emprunt. Vous pouvez les restaurer.</p>
+    {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
+    {% if items is empty %}
+        <p class="muted">La corbeille est vide.</p>
+    {% else %}
+        <ul>
+        {% for item in items %}
+            <li>
+                <strong>{{ item.titre }}</strong> — supprimé le {{ item.supprime_le }}
+                <form method="post" action="{{ base_url }}corbeille/{{ item.id }}/restaurer">
+                    <input type="hidden" name="csrf_token" value="{{ token }}">
+                    <button type="submit">Restaurer</button>
+                </form>
+                {% if role == 'ADMIN' %}
+                    <form method="post" action="{{ base_url }}corbeille/{{ item.id }}/supprimer-definitivement" data-confirm="Supprimer définitivement cet objet ?">
+                        <input type="hidden" name="csrf_token" value="{{ token }}">
+                        <button type="submit">Supprimer définitivement</button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+{% endblock %}

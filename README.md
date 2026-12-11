@@ -257,6 +257,24 @@ Hand-written and AI-generated code should look the same: one controller style, o
 4. For DB: SQL file in `migrations/` (`.sql` for SQLite, `.mysql.sql` for MySQL), `php runway migrate`, model in `app/Model/`, inject `SimplePdo`
 5. After code changes: add/update tests, then run `composer check` (PHPUnit + PHPStan level 8)
 
+## GestionEmprunt — état des fonctions
+
+Les fonctions de confort livrées ici sont la corbeille des objets, la restauration avec conservation de l'historique des prêts, les alertes d'emprunts en retard et de demandes en attente, les préférences de langue (français/anglais) et de notifications, ainsi que l'aide à la reprise d'un formulaire après une perte de réseau. Le projet ne gère pas de quantités en stock : les alertes suivent donc les prêts et demandes réels.
+
+Appliquer les migrations avant de lancer l'application :
+
+```bash
+php runway migrate
+```
+
+Fonctions à terminer ou à vérifier avant la démonstration finale :
+
+- Vérification de l'adresse e-mail lors de l'inscription.
+- Livraison réelle du lien de réinitialisation du mot de passe (le mode actuel peut afficher un lien de développement).
+- Historique des changements de statut d'un prêt visible dans son détail.
+- Parcours de démonstration sur téléphone et ordinateur, et essai hors ligne dans le navigateur.
+- Vérification de la création de la base depuis zéro avec les migrations.
+
 ---
 
 ## License

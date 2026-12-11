@@ -53,6 +53,7 @@ class NotificationController
         $user = [
             'nom_complet' => (string) ($userData['nom_complet'] ?? ''),
             'role' => (string) ($userData['role'] ?? 'MEMBRE'),
+            'langue' => (string) ($userData['langue'] ?? 'fr'),
         ];
 
         $loginCsrfToken = $this->token('login_csrf_token');
@@ -61,7 +62,9 @@ class NotificationController
         $requests = $empruntModel->demandesPourProprietaire($ownerId);
         $outcomes = $empruntModel->notificationsPourEmprunteur($ownerId);
         $empruntModel->marquerNotificationsLues($ownerId);
-        $notificationCount = $empruntModel->nombreNotificationsPourUtilisateur($ownerId);
+        $notificationCount = (int) ($userData['notifications_active'] ?? 1) === 1
+            ? $empruntModel->nombreNotificationsPourUtilisateur($ownerId)
+            : 0;
         $message = $this->session->get('notification_message', '');
         $messageType = $this->session->get('notification_message_type', 'success');
         $this->session->delete('notification_message');

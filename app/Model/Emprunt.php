@@ -146,6 +146,27 @@ class Emprunt extends ActiveRecord
         return (int) $statement->fetchColumn();
     }
 
+    public function nombreRetardsPourEmprunteur(int $emprunteurId): int
+    {
+        $statement = $this->db->prepare(
+            "SELECT COUNT(*) FROM prets
+             WHERE emprunteur_id = ? AND statut = 'EN_COURS'
+               AND date_retour_prevue IS NOT NULL AND date(date_retour_prevue) < CURRENT_DATE"
+        );
+        $statement->execute([$emprunteurId]);
+        return (int) $statement->fetchColumn();
+    }
+
+    public function nombreDemandesEnAttentePourProprietaire(int $proprietaireId): int
+    {
+        $statement = $this->db->prepare(
+            "SELECT COUNT(*) FROM prets p INNER JOIN objets o ON o.id = p.objet_id
+             WHERE o.proprietaire_id = ? AND o.supprime_le IS NULL AND p.statut = 'EN_ATTENTE'"
+        );
+        $statement->execute([$proprietaireId]);
+        return (int) $statement->fetchColumn();
+    }
+
     /**
      * @return array<int,array<string,mixed>>
      */
@@ -153,7 +174,8 @@ class Emprunt extends ActiveRecord
         int $emprunteurId,
         ?string $statut,
         int $limit,
-        int $offset
+        int $offset,
+        bool $retardsSeulement = false
     ): array {
         $sql = "SELECT p.id, p.statut, p.date_emprunt, p.date_retour_prevue,
                        o.titre AS objet_titre, u.nom_complet AS proprietaire_nom
@@ -166,6 +188,10 @@ class Emprunt extends ActiveRecord
             $sql .= ' AND p.statut = ?';
             $params[] = $statut;
         }
+        if ($retardsSeulement) {
+            $sql .= " AND p.statut = 'EN_COURS' AND p.date_retour_prevue IS NOT NULL
+                      AND date(p.date_retour_prevue) < CURRENT_DATE";
+        }
         $sql .= ' ORDER BY p.date_emprunt DESC, p.id DESC LIMIT ? OFFSET ?';
         $params[] = $limit;
         $params[] = $offset;
@@ -176,13 +202,17 @@ class Emprunt extends ActiveRecord
         return is_array($rows) ? $rows : [];
     }
 
-    public function compterEmpruntsPourEmprunteur(int $emprunteurId, ?string $statut): int
+    public function compterEmpruntsPourEmprunteur(int $emprunteurId, ?string $statut, bool $retardsSeulement = false): int
     {
         $sql = 'SELECT COUNT(*) FROM prets WHERE emprunteur_id = ?';
         $params = [$emprunteurId];
         if ($statut !== null) {
             $sql .= ' AND statut = ?';
             $params[] = $statut;
+        }
+        if ($retardsSeulement) {
+            $sql .= " AND statut = 'EN_COURS' AND date_retour_prevue IS NOT NULL
+                      AND date(date_retour_prevue) < CURRENT_DATE";
         }
         $statement = $this->db->prepare($sql);
         $statement->execute($params);

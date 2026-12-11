@@ -54,6 +54,20 @@ class AdminController
         $this->render('historique', 'Historique des emprunts', 'Historique', $statement->fetchAll(\PDO::FETCH_ASSOC), []);
     }
 
+    public function journal(): void
+    {
+        if (!$this->authorize()) {
+            return;
+        }
+        $statement = $this->db->prepare(
+            'SELECT j.action, j.objet_id, j.details, j.date_action, u.nom_complet AS nom
+             FROM journal_actions j LEFT JOIN utilisateurs u ON u.id = j.utilisateur_id
+             ORDER BY j.date_action DESC, j.id DESC LIMIT 200'
+        );
+        $statement->execute();
+        $this->render('journal', 'Journal des actions', 'Journal des actions sensibles', $statement->fetchAll(\PDO::FETCH_ASSOC), []);
+    }
+
     public function liste(): void
     {
         if (!$this->authorize()) {

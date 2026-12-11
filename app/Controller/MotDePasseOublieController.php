@@ -128,6 +128,7 @@ class MotDePasseOublieController
         return is_object($request->data ?? null) ? $request->data : new \stdClass();
     }
 
+    /** @param array<string,mixed> $data */
     private function render(string $view, array $data): void
     {
         $data['baseUrl'] = $this->config->baseUrl();

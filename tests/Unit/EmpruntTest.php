@@ -114,4 +114,19 @@ class EmpruntTest extends TestCase
         self::assertSame(1, (int) $this->db->fetchField('SELECT COUNT(*) FROM prets WHERE objet_id = 3'));
         self::assertSame('DISPONIBLE', $this->db->fetchField('SELECT statut FROM objets WHERE id = 3'));
     }
+
+    public function testDashboardAlertCountsOnlyActiveOverdueLoansAndPendingRequests(): void
+    {
+        $this->db->exec("INSERT INTO prets (objet_id, emprunteur_id, statut, date_retour_prevue) VALUES
+            (2, 20, 'EN_COURS', '2000-01-01'),
+            (2, 21, 'EN_COURS', '2099-01-01'),
+            (1, 20, 'EN_ATTENTE', NULL)");
+        $model = new Emprunt($this->db);
+
+        self::assertSame(1, $model->nombreRetardsPourEmprunteur(20));
+        self::assertSame(0, $model->nombreRetardsPourEmprunteur(21));
+        self::assertSame(1, $model->nombreDemandesEnAttentePourProprietaire(10));
+        self::assertSame(0, $model->nombreDemandesEnAttentePourProprietaire(999));
+        self::assertSame(1, $model->compterEmpruntsPourEmprunteur(20, 'EN_COURS', true));
+    }
 }

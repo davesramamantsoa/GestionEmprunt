@@ -72,5 +72,5 @@ $escape = static function ($value): string {
         <?php endif; ?>
     </section>
 </main>
-</body>
+<script src="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>assets/js/offline-forms.js" defer></script></body>
 </html>

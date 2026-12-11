@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="{{ page_language|default('fr') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GestionEmprunt{% endblock %}</title>
+    <link rel="stylesheet" href="{{ base_url }}assets/css/dashboard.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ base_url }}"><span class="brand-mark" aria-hidden="true">GE</span><span>GestionEmprunt</span></a>
+        <nav class="member-nav" aria-label="Navigation membre">
+            <a class="nav-link" href="{{ base_url }}">{{ page_language == 'en' ? 'Dashboard' : 'Tableau de bord' }}</a>
+            <a class="nav-link" href="{{ base_url }}corbeille">{{ page_language == 'en' ? 'Trash' : 'Corbeille' }}</a>
+            <a class="nav-link" href="{{ base_url }}preferences">{{ page_language == 'en' ? 'Preferences' : 'Préférences' }}</a>
+        </nav>
+    </header>
+    <main class="dashboard">{% block body %}{% endblock %}</main>
+</body>
+</html>

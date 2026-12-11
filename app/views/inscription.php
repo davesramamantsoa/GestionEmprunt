@@ -73,5 +73,5 @@ $escape = static function (string $value): string {
         <a class="back-link" href="<?= $escape($baseUrl) ?>">Retour à l’accueil</a>
     <?php endif; ?>
 </main>
-</body>
+<script src="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>assets/js/offline-forms.js" defer></script></body>
 </html>

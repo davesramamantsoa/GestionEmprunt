@@ -53,8 +53,11 @@ class AjouterObjetController
         $member = [
             'nom_complet' => (string) ($userData['nom_complet'] ?? ''),
             'role' => (string) ($userData['role'] ?? 'MEMBRE'),
+            'langue' => (string) ($userData['langue'] ?? 'fr'),
         ];
-        $notificationCount = (new Emprunt($this->db))->nombreNotificationsPourUtilisateur($userId);
+        $notificationCount = (int) ($userData['notifications_active'] ?? 1) === 1
+            ? (new Emprunt($this->db))->nombreNotificationsPourUtilisateur($userId)
+            : 0;
 
         $loginCsrfToken = $this->session->get('login_csrf_token');
         if (!is_string($loginCsrfToken) || strlen($loginCsrfToken) !== 64) {
