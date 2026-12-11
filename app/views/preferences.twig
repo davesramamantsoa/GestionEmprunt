@@ -3,10 +3,10 @@
 {% block title %}{{ language == 'en' ? 'Preferences' : 'Préférences' }} — GestionEmprunt{% endblock %}
 {% block head %}<script src="{{ base_url }}assets/js/offline-forms.js" defer></script>{% endblock %}
 {% block body %}
-<section class="card">
-    <h1>{{ language == 'en' ? 'Preferences' : 'Préférences' }}</h1>
-    {% if message %}<p role="status">{{ message }}</p>{% endif %}
-    <form method="post" action="{{ base_url }}preferences">
+<section class="preferences-card" aria-labelledby="preferences-title">
+    <div class="preferences-heading"><span class="preferences-icon" aria-hidden="true">⚙</span><div><p class="eyebrow">{{ language == 'en' ? 'YOUR ACCOUNT' : 'VOTRE COMPTE' }}</p><h1 id="preferences-title">{{ language == 'en' ? 'Preferences' : 'Préférences' }}</h1><p class="preferences-intro">{{ language == 'en' ? 'Choose how GestionEmprunt works for you.' : 'Personnalisez votre expérience sur GestionEmprunt.' }}</p></div></div>
+    {% if message %}<p class="preferences-message" role="status">{{ message }}</p>{% endif %}
+    <form class="preferences-form" method="post" action="{{ base_url }}preferences">
         <input type="hidden" name="csrf_token" value="{{ csrf }}">
         <label for="langue">{{ language == 'en' ? 'Language' : 'Langue' }}</label>
         <select id="langue" name="langue">
@@ -18,8 +18,8 @@
             <option value="1" {{ notifications == 1 ? 'selected' : '' }}>{{ language == 'en' ? 'Enabled' : 'Activées' }}</option>
             <option value="0" {{ notifications == 0 ? 'selected' : '' }}>{{ language == 'en' ? 'Disabled' : 'Désactivées' }}</option>
         </select>
-        <button type="submit">{{ language == 'en' ? 'Save preferences' : 'Enregistrer les préférences' }}</button>
+        <button class="preferences-submit" type="submit">{{ language == 'en' ? 'Save preferences' : 'Enregistrer les préférences' }}</button>
     </form>
-    <p><a href="{{ base_url }}">← {{ language == 'en' ? 'Back to dashboard' : 'Retour au tableau de bord' }}</a></p>
+    <a class="preferences-back" href="{{ base_url }}">← {{ language == 'en' ? 'Back to dashboard' : 'Retour au tableau de bord' }}</a>
 </section>
 {% endblock %}
