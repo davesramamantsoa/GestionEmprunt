@@ -73,6 +73,7 @@ class InscriptionControllerTest extends TestCase
         $controller->inscription();
 
         self::assertStringContainsString('src="/myapp/assets/js/password-visibility.js"', $rendered);
+        self::assertStringContainsString('nonce="test-csp-nonce"', $rendered);
         self::assertStringContainsString('href="/myapp/assets/css/inscription.css"', $rendered);
     }
 
@@ -197,8 +198,10 @@ class InscriptionControllerTest extends TestCase
 
         $appBuilder = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
+            ->onlyMethods(['get'])
             ->addMethods(['request', 'response', 'redirect']);
         $app = $appBuilder->getMock();
+        $app->method('get')->with('csp_nonce')->willReturn('test-csp-nonce');
         $app->method('request')->willReturn($request);
         $app->method('response')->willReturn($response);
         if ($expectRedirect) {

@@ -137,8 +137,10 @@ class DashboardControllerTest extends TestCase
         });
         $app = $this->getMockBuilder(Engine::class)
             ->disableOriginalConstructor()
+            ->onlyMethods(['get'])
             ->addMethods(['response'])
             ->getMock();
+        $app->method('get')->with('csp_nonce')->willReturn('test-csp-nonce');
         $app->method('response')->willReturn($response);
         $session = new Session(['start_session' => false, 'test_mode' => true]);
 
@@ -150,6 +152,7 @@ class DashboardControllerTest extends TestCase
         self::assertStringContainsString('name="csrf_token"', $rendered);
         self::assertStringContainsString('name="email"', $rendered);
         self::assertStringContainsString('Se connecter', $rendered);
+        self::assertStringContainsString('nonce="test-csp-nonce"', $rendered);
         self::assertMatchesRegularExpression('/name="csrf_token" value="[a-f0-9]{64}"/', $rendered);
     }
 }

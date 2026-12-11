@@ -1,0 +1,9 @@
+{
+    "private": true,
+    "scripts": {
+        "build:assets": "tsc --project tsconfig.json"
+    },
+    "devDependencies": {
+        "typescript": "^5.2.2"
+    }
+}

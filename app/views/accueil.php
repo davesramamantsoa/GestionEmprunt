@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $baseUrl = $baseUrl ?? '/';
+$cspNonce = $cspNonce ?? '';
 $user = $user ?? null;
 $objects = $objects ?? [];
 $loans = $loans ?? [];
@@ -44,7 +45,7 @@ $loginEmail = $loginEmail ?? '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accueil — GestionEmprunt</title>
     <link rel="stylesheet" href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>assets/css/dashboard.css">
-    <script src="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>assets/js/password-visibility.js" defer></script>
+    <script nonce="<?= htmlspecialchars($cspNonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" src="<?= htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') ?>assets/js/password-visibility.js" defer></script>
 </head>
 <body>
 <?php require __DIR__ . '/navbar.php'; ?>

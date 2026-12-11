@@ -40,6 +40,7 @@ class DashboardController
     public function index(): void
     {
         $baseUrl = $this->config->baseUrl();
+        $cspNonce = (string) $this->app->get('csp_nonce');
         $loginCsrfToken = $this->token('login_csrf_token');
         $loginError = $this->session->get('login_error', '');
         $this->session->delete('login_error');

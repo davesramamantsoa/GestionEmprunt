@@ -50,6 +50,7 @@ class InscriptionController
         $errors = [];
         $values = ['nom_complet' => '', 'email' => ''];
         $baseUrl = $this->config->baseUrl();
+        $cspNonce = (string) $this->app->get('csp_nonce');
 
         if (strtoupper((string) $request->method) === 'POST') {
             $data = is_object($request->data ?? null) ? $request->data : new \stdClass();
