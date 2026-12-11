@@ -29,7 +29,11 @@ class NotificationControllerTest extends TestCase
                 'file_path' => $this->dbPath,
             ],
         ]));
-        $this->db->exec('CREATE TABLE utilisateurs (id INTEGER PRIMARY KEY, nom_complet TEXT NOT NULL)');
+        $this->db->exec("CREATE TABLE utilisateurs (
+            id INTEGER PRIMARY KEY,
+            nom_complet TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'MEMBRE'
+        )");
         $this->db->exec('CREATE TABLE objets (
             id INTEGER PRIMARY KEY,
             proprietaire_id INTEGER NOT NULL,
@@ -50,8 +54,8 @@ class NotificationControllerTest extends TestCase
             resultat_notification TEXT NULL,
             emprunteur_notification_lue INTEGER NOT NULL DEFAULT 1
         )");
-        $this->db->exec("INSERT INTO utilisateurs (id, nom_complet) VALUES
-            (10, 'Propriétaire'), (20, 'Demandeur')");
+        $this->db->exec("INSERT INTO utilisateurs (id, nom_complet, role) VALUES
+            (10, 'Propriétaire', 'ADMIN'), (20, 'Demandeur', 'MEMBRE')");
         $this->db->exec("INSERT INTO objets (id, proprietaire_id, titre, statut) VALUES
             (1, 10, 'Vélo bleu', 'DISPONIBLE'),
             (2, 11, 'Caméra', 'DISPONIBLE')");
@@ -78,6 +82,7 @@ class NotificationControllerTest extends TestCase
         self::assertStringContainsString('Vélo bleu', $rendered);
         self::assertStringContainsString('Demandeur', $rendered);
         self::assertStringNotContainsString('Caméra', $rendered);
+        self::assertStringContainsString('Administration', $rendered);
         self::assertStringContainsString('name="decision" value="accepter"', $rendered);
         self::assertStringContainsString('name="decision" value="refuser"', $rendered);
     }

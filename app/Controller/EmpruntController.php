@@ -51,7 +51,10 @@ class EmpruntController
             return;
         }
         $userData = $userRecord->getData();
-        $user = ['nom_complet' => (string) ($userData['nom_complet'] ?? '')];
+        $user = [
+            'nom_complet' => (string) ($userData['nom_complet'] ?? ''),
+            'role' => (string) ($userData['role'] ?? 'MEMBRE'),
+        ];
         $notificationCount = (new Emprunt($this->db))->nombreNotificationsPourUtilisateur($userId);
 
         $loginCsrfToken = $this->session->get('login_csrf_token');

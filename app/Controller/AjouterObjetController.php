@@ -50,7 +50,10 @@ class AjouterObjetController
             return;
         }
         $userData = $user->getData();
-        $member = ['nom_complet' => (string) ($userData['nom_complet'] ?? '')];
+        $member = [
+            'nom_complet' => (string) ($userData['nom_complet'] ?? ''),
+            'role' => (string) ($userData['role'] ?? 'MEMBRE'),
+        ];
         $notificationCount = (new Emprunt($this->db))->nombreNotificationsPourUtilisateur($userId);
 
         $loginCsrfToken = $this->session->get('login_csrf_token');

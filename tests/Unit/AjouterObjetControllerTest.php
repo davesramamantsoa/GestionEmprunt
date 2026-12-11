@@ -96,7 +96,21 @@ class AjouterObjetControllerTest extends TestCase
         self::assertStringContainsString('name="csrf_token"', $rendered);
         self::assertStringContainsString('Bricolage', $rendered);
         self::assertStringNotContainsString('Inactive', $rendered);
+        self::assertStringNotContainsString('Administration', $rendered);
         self::assertSame(64, strlen((string) $session->get('ajouter_objet_csrf_token')));
+    }
+
+    public function testAdminSeesAdministrationLinkInNavbar(): void
+    {
+        $this->db->exec("UPDATE utilisateurs SET role = 'ADMIN' WHERE id = 1");
+        $session = $this->authenticatedSession();
+        $request = (object) ['method' => 'GET', 'data' => new \stdClass()];
+        $rendered = '';
+        $controller = $this->createController($request, $session, $rendered, false);
+
+        $controller->form();
+
+        self::assertStringContainsString('Administration', $rendered);
     }
 
     public function testPostCreatesObjectForSessionMemberAndRedirects(): void

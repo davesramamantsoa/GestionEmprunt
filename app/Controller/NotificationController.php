@@ -50,7 +50,10 @@ class NotificationController
             return;
         }
         $userData = $userRecord->getData();
-        $user = ['nom_complet' => (string) ($userData['nom_complet'] ?? '')];
+        $user = [
+            'nom_complet' => (string) ($userData['nom_complet'] ?? ''),
+            'role' => (string) ($userData['role'] ?? 'MEMBRE'),
+        ];
 
         $loginCsrfToken = $this->token('login_csrf_token');
         $notificationCsrfToken = $this->token('notification_csrf_token');

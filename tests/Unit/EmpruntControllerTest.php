@@ -33,7 +33,8 @@ class EmpruntControllerTest extends TestCase
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             nom_complet TEXT NOT NULL,
             email TEXT NOT NULL,
-            mot_de_passe_hash TEXT NOT NULL
+            mot_de_passe_hash TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'MEMBRE'
         )");
         $this->db->exec("CREATE TABLE objets (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -88,6 +89,20 @@ class EmpruntControllerTest extends TestCase
         self::assertStringContainsString('Vélo', $rendered);
         self::assertStringNotContainsString('Perceuse', $rendered);
         self::assertStringNotContainsString('Objet supprimé', $rendered);
+        self::assertStringNotContainsString('Administration', $rendered);
+    }
+
+    public function testAdminSeesAdministrationLinkInNavbar(): void
+    {
+        $this->db->exec("UPDATE utilisateurs SET role = 'ADMIN' WHERE id = 1");
+        $session = $this->memberSession();
+        $request = (object) ['method' => 'GET', 'data' => new \stdClass()];
+        $rendered = '';
+        $controller = $this->createController($request, $session, $rendered, false);
+
+        $controller->index();
+
+        self::assertStringContainsString('Administration', $rendered);
     }
 
     public function testPostRecordsLoanForLoggedInMember(): void
