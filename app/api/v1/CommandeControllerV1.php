@@ -1,5 +1,7 @@
 <?php
-
+namespace App\api\v1;
+use App\Model\Pret;
+use Flight;
 class CommandeControllerV1
 {
     public static function lister(): void
