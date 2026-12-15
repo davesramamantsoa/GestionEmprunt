@@ -15,6 +15,7 @@
  *     → $app->start()
  */
 
+
 $ds = DIRECTORY_SEPARATOR;
 $projectRoot = dirname(__DIR__, 2);
 
@@ -22,7 +23,7 @@ require $projectRoot . $ds . 'vendor' . $ds . 'autoload.php';
 
 use App\Utils\Config;
 use App\Utils\Env;
-
+use App\Api\Reponse;
 // Layer 1: .env / real environment (secrets + deploy overrides)
 Env::load($projectRoot . $ds . '.env');
 
@@ -83,6 +84,23 @@ require __DIR__ . $ds . 'services.php';
 
 $router = $app->router();
 require __DIR__ . $ds . 'routes.php';
-require __DIR__ . $ds . '..' . $ds . 'api' . $ds . 'routes.php'; 
+require __DIR__ . $ds . '..' . $ds . 'api' . $ds . 'routes.php';
+require_once __DIR__ . $ds . '..' . $ds . 'api' . $ds . 'Reponse.php';
+
+Flight::map('notFound', function () {
+    $url = Flight::request()->url;
+
+    if (str_starts_with($url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+        return;
+    }
+
+    Flight::response()->status(404)->write('Page introuvable')->send();
+});
 
 $app->start();
+
+
+
+
+

@@ -1,24 +1,32 @@
 <?php
-namespace App\api\v1;
+
+namespace App\Api\V1;
+
+use App\Api\Reponse;
 use App\Model\Pret;
-use Flight;
+
 class CommandeControllerV1
 {
     public static function lister(): void
     {
         $liste = Pret::lister();
-        Flight::json($liste);
+        Reponse::ok($liste);
     }
 
-    public static function lire(int $id): void
+    public static function lire(string $id): void
     {
-        $commande = Pret::trouver($id);
-
-        if ($commande === null) {
-            Flight::json(['erreur' => 'Commande introuvable'], 404);
+        if (ctype_digit($id) === false) {
+            Reponse::erreur('Identifiant invalide', 400);
             return;
         }
 
-        Flight::json($commande, 200);
+        $pret = Pret::trouver((int) $id);
+
+        if ($pret === null) {
+            Reponse::erreur('Ressource introuvable', 404);
+            return;
+        }
+
+        Reponse::ok($pret, 200);
     }
 }
